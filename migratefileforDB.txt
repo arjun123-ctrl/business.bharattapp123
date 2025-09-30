@@ -1,0 +1,89 @@
+ALTER TABLE product DROP FOREIGN KEY fk_order_id;
+ALTER TABLE orders MODIFY COLUMN id VARCHAR(36) NOT NULL;
+ALTER TABLE product MODIFY COLUMN order_id VARCHAR(36);
+
+DROP TRIGGER IF EXISTS soft_delete_order;
+DROP TRIGGER IF EXISTS soft_delete_product;
+DROP TRIGGER IF EXISTS soft_delete_user;
+
+
+SET SQL_SAFE_UPDATES = 0;
+UPDATE orders SET id = CONCAT('BT-', id);
+UPDATE product SET order_id = CONCAT('BT-', order_id);
+SET SQL_SAFE_UPDATES = 1;
+
+ALTER TABLE product
+ADD CONSTRAINT fk_order_id
+FOREIGN KEY (order_id) REFERENCES orders(id);
+
+CREATE TABLE users_premium (
+user_id INT PRIMARY KEY, 
+pack_name VARCHAR(255) NOT NULL, 
+product_list VARCHAR(255) NOT NULL, 
+expiration_date DATE DEFAULT NULL, 
+FOREIGN KEY (user_id) REFERENCES users(id)
+); 
+
+ALTER TABLE reviews ADD COLUMN prod_id INT;
+
+ALTER TABLE product
+ADD COLUMN nick_name VARCHAR(255) DEFAULT NULL;
+
+CREATE TABLE payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  razorpay_order_id VARCHAR(255) NOT NULL,
+  razorpay_payment_id VARCHAR(255) NOT NULL,
+  razorpay_signature VARCHAR(255) NOT NULL,
+  full_name VARCHAR(100),
+  amount DECIMAL(10, 2),
+  product_name VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+SELECT * FROM nextjsdb.users_premium WHERE expiration_date < CURDATE();
+
+SET SQL_SAFE_UPDATES = 0;
+
+
+UPDATE orders
+SET id = CONCAT('BT-', id)
+WHERE id NOT LIKE 'BT-%';
+
+UPDATE product
+SET order_id = CONCAT('BT-', order_id)
+WHERE order_id NOT LIKE 'BT-%';
+
+SET SQL_SAFE_UPDATES = 1;
+
+
+
+
+
+
+
+
+//--------------------after update----------------//
+
+DROP TABLE IF EXISTS payments;
+
+
+CREATE TABLE payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  razorpay_order_id VARCHAR(255),
+  razorpay_payment_id VARCHAR(255),
+  razorpay_signature TEXT,
+  amount DECIMAL(10,2),
+  user_id VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  next_due_date DATETIME NULL,
+  expiration_date DATETIME NULL
+);
+
+
+ALTER TABLE payments 
+MODIFY COLUMN next_due_date DATETIME NULL,
+MODIFY COLUMN expiration_date DATETIME NULL;
+
+
+ALTER TABLE payments
+ADD COLUMN subscription_status VARCHAR(50) AFTER expiration_date;

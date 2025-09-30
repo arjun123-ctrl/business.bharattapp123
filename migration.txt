@@ -1,0 +1,66 @@
+DROP TABLE IF EXISTS orders_shopify;
+
+CREATE TABLE orders_shopify (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+
+  -- Basic order info
+  shopify_order_id BIGINT UNIQUE,           -- Shopify order ka "id"
+  order_name VARCHAR(50) UNIQUE,            -- "#5343" type ka order number
+
+  -- Customer details
+  customer_id BIGINT NULL,                  -- customer ka unique id
+  customer_name VARCHAR(255) NULL,          -- first_name + last_name
+  business_name VARCHAR(255) NULL,          -- agar "company" ho to save hoga
+  email VARCHAR(255) NULL,
+  phone VARCHAR(50) NULL,
+
+  -- Product info
+  product_name TEXT NULL,                   -- ordered product ka naam
+  product_image_url VARCHAR(500) NULL,      -- ordered product ki image
+  products TEXT NULL,                       -- multiple products json ya list
+  total_price DECIMAL(10,2),
+  discount DECIMAL(10,2),
+  quantity INT DEFAULT 1,
+
+  -- Payment & fulfillment
+  payment_status VARCHAR(50),               -- financial_status
+  partially_paid_amount DECIMAL(10,2) NULL,
+  fulfillment_status VARCHAR(50),
+  upi VARCHAR(255) NULL,                    -- UPI id
+
+  -- Internal fields
+  order_status VARCHAR(50) NOT NULL DEFAULT 'pending',
+  captured_by VARCHAR(255) NULL,
+  confirm_img VARCHAR(500) NULL,            -- confirmation image
+
+  -- Metadata
+  created_at DATETIME,                      -- payload ka created_at
+  icon TEXT NULL,
+  logo_url TEXT NULL,                       -- company logo
+  tags TEXT NULL,                           -- payload ka "tags"
+
+  -- Shipping Address fields
+  shipping_name VARCHAR(255) NULL,
+  shipping_address1 VARCHAR(500) NULL,
+  shipping_address2 VARCHAR(500) NULL,
+  shipping_city VARCHAR(255) NULL,
+  shipping_zip VARCHAR(50) NULL,
+  shipping_province VARCHAR(255) NULL,
+  shipping_country VARCHAR(255) NULL,
+  shipping_province_code VARCHAR(50) NULL,
+  shipping_country_code VARCHAR(10) NULL,
+  shipping_lat DECIMAL(10,7) NULL,
+  shipping_long DECIMAL(10,7) NULL,
+
+  -- Printing info
+  printing_downloaded_at DATETIME NULL,
+
+  -- Indexes
+  INDEX idx_orders_shopify_status (order_status),
+  INDEX idx_orders_shopify_status_captured (order_status, captured_by)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+ALTER TABLE orders_shopify
+  MODIFY COLUMN `icon`     LONGTEXT NULL,
+  MODIFY COLUMN `logo_url` LONGTEXT NULL;
